@@ -1,10 +1,11 @@
 # Release Process
 
-The **mParticle-MoEngage** integration is released through its own [`cd.yml`](.github/workflows/cd.yml)
-GitHub Actions workflow, which runs on the shared MoEngage release pipeline. Trigger it with the
-`gh` CLI; if `gh` is not authenticated, run `gh auth login` first. If the workflow fails with a
-permission error, share the exact command with **@msoumya-engg-sdk** or **@umangmoe** to run it
-manually.
+The **mParticle-MoEngage** integration is released through the **mParticle Apple Release** workflow
+([`mparticle-apple-release.yml`](https://github.com/moengage/sdk-automation-scripts/blob/master/.github/workflows/mparticle-apple-release.yml))
+in the private `moengage/sdk-automation-scripts` repository, which checks this repository out and
+runs the shared MoEngage release pipeline. Trigger it with the `gh` CLI; if `gh` is not
+authenticated, run `gh auth login` first. If the workflow fails with a permission error, share the
+exact command with **@msoumya-engg-sdk** or **@umangmoe** to run it manually.
 
 > **You do not need to edit the release date or version manually** in [CHANGELOG.md](CHANGELOG.md) or
 > [package.json](package.json). The pipeline replaces the unreleased placeholder header with the
@@ -25,15 +26,14 @@ Do these before triggering the release:
 3. Decide whether the MoEngage native SDK dependency needs bumping. The compatible range lives in
    [package.json](package.json) (`sdkVerMin` / `sdkVerMax`); pass `sdk-version` only when raising the
    minimum.
-4. Confirm the CocoaPods trunk token is healthy (the release publishes the pod to trunk).
-5. Ensure `ci.yml` is green on `development`.
+4. Ensure `ci.yml` is green on `development`.
 
 ## Trigger the release
 
 ```bash
-gh workflow run cd.yml \
-  --repo moengage/mparticle-apple-integration-moengage \
-  --ref development \
+gh workflow run mparticle-apple-release.yml \
+  --repo moengage/sdk-automation-scripts \
+  --ref master \
   -f ticket="MOEN-XXXXX" \
   -f note="<RELEASE_NOTE_URL>" \
   -f sdk-version="<MIN_NATIVE_SDK_VERSION_OR_OMIT>"
@@ -46,8 +46,8 @@ gh workflow run cd.yml \
 ## Monitor
 
 ```bash
-gh run list  --repo moengage/mparticle-apple-integration-moengage --workflow cd.yml --limit 1
-gh run watch <RUN_ID> --repo moengage/mparticle-apple-integration-moengage
+gh run list  --repo moengage/sdk-automation-scripts --workflow mparticle-apple-release.yml --limit 1
+gh run watch <RUN_ID> --repo moengage/sdk-automation-scripts
 ```
 
 ## Verify
