@@ -55,14 +55,25 @@ gh run watch <RUN_ID> --repo moengage/sdk-automation-scripts
 ```bash
 gh release list --repo moengage/mparticle-apple-integration-moengage --limit 3
 gh release view <VERSION> --repo moengage/mparticle-apple-integration-moengage
-pod trunk info mParticle-MoEngage
+gh api repos/moengage/PodSpecs/contents/mParticle-MoEngage/<VERSION> --silent && echo published || echo 'not published'
 ```
 
-Confirm the GitHub release/tag exists and the new version appears on CocoaPods trunk, then verify
+Confirm the tag and GitHub release (with `mParticle_MoEngage.xcframework.zip`) exist and the pod is in the
+MoEngage spec repo (`moengage/PodSpecs`; pods are no longer published to CocoaPods trunk), then verify
 resolution from the sample app (both the SPM and CocoaPods integration modes).
 
-> **CocoaPods publish is irreversible.** If the run fails *after* the pod was pushed to trunk, do not
-> delete the tag — create any missing GitHub release manually instead.
+### If a run fails halfway
+
+Tags here cannot be deleted (`SDK-Tag-RuleSet` tag ruleset), and a release cannot be re-triggered once its tag
+exists (the release script re-creates the tag and fails). Check what exists with the commands above, then:
+
+- **No tag:** nothing was published; trigger the release again.
+- **Tag, pod not published:** publish it from a checkout of the tag (needs write access to `moengage/PodSpecs`):
+  `pod repo add moengage-specs https://github.com/moengage/PodSpecs.git` (once), then
+  `pod repo push moengage-specs mParticle-MoEngage.podspec --verbose --allow-warnings --skip-import-validation --use-json`.
+- **Tag and pod, no GitHub release:** build the signed XCFramework from a checkout of the tag with `rake xcframework`
+  (needs the signing identity), then
+  `gh release create <VERSION> --repo moengage/mparticle-apple-integration-moengage --title "v<VERSION>" --notes "<RELEASE_NOTE_URL>" ./XCFramework/*.xcframework.zip`.
 
 ## Reference
 
